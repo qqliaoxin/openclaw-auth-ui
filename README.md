@@ -1,39 +1,98 @@
-# openclaw-auth-ui
+## Auth UI
 
-#### 介绍
-{**以下是 Gitee 平台说明，您可以替换此简介**
-Gitee 是 OSCHINA 推出的基于 Git 的代码托管平台（同时支持 SVN）。专为开发者提供稳定、高效、安全的云端软件开发协作平台
-无论是个人、团队、或是企业，都能够用 Gitee 实现代码托管、项目管理、协作开发。企业项目请看 [https://gitee.com/enterprises](https://gitee.com/enterprises)}
+The Auth UI is a simple web application that allows users to authenticate themselves using a username and password.
 
-#### 软件架构
-软件架构说明
+### Prerequisites
 
+- Node.js
+- pnpm
 
-#### 安装教程
+### Installation
 
-1.  xxxx
-2.  xxxx
-3.  xxxx
+1. Clone the repository:
 
-#### 使用说明
+    ```bash
+    git clone https://github.com/openclaw/auth-ui.git
+    ```
 
-1.  xxxx
-2.  xxxx
-3.  xxxx
+2. Navigate to the project directory:
 
-#### 参与贡献
+    ```bash
+    cd auth-ui
+    ```
 
-1.  Fork 本仓库
-2.  新建 Feat_xxx 分支
-3.  提交代码
-4.  新建 Pull Request
+3. Install dependencies:
 
+    ```bash
+    pnpm install
+    ```
 
-#### 特技
+### Usage
 
-1.  使用 Readme\_XXX.md 来支持不同的语言，例如 Readme\_en.md, Readme\_zh.md
-2.  Gitee 官方博客 [blog.gitee.com](https://blog.gitee.com)
-3.  你可以 [https://gitee.com/explore](https://gitee.com/explore) 这个地址来了解 Gitee 上的优秀开源项目
-4.  [GVP](https://gitee.com/gvp) 全称是 Gitee 最有价值开源项目，是综合评定出的优秀开源项目
-5.  Gitee 官方提供的使用手册 [https://gitee.com/help](https://gitee.com/help)
-6.  Gitee 封面人物是一档用来展示 Gitee 会员风采的栏目 [https://gitee.com/gitee-stars/](https://gitee.com/gitee-stars/)
+1. Build the application:
+
+    ```bash
+    pnpm build
+    ```
+
+2. Start the server:
+
+    ```bash
+    构建与启动：
+    - pnpm build
+    - HOST=localhost PORT=3213 BASE_PATH=/auth pnpm start:dist
+    ```
+
+3. Open your web browser and navigate to `http://localhost:3200` to access the Auth UI.
+
+4. Alternatively, you can run the Auth UI using the CLI:
+
+    ```bash
+    node bin/cli.js --port=3300 --host=localhost
+    ```
+### Pack & Local npx
+
+1. 生成构建与 tgz：
+
+    ```bash
+    rm -rf dist
+    pnpm build
+    npm pack
+    ```
+
+2. 本地安装再运行：
+
+    ```bash
+    npm i ./clawdbot-auth-ui-0.1.0.tgz
+    npx clawdbot-auth-ui --port=3300
+    ```
+
+3. 直接用 npx 从 tgz 运行：
+
+    ```bash
+    npx -p file:/Users/vector/github/openclaw/auth-ui/clawdbot-auth-ui-0.1.0.tgz clawdbot-auth-ui --port=3300
+    ```
+- 更新版本号并构建
+  - pnpm build
+- 本地打包产物（生成 .tgz）
+  - npm pack
+- 发布到 npm（需设置 npm 登录）
+  - npm publish
+用 npx 启动（已发布到 npm 后）
+
+- 默认端口 3000
+  - npx clawdbot-auth-ui
+- 指定端口（两种方式）
+  - npx clawdbot-auth-ui --port=3300
+  - PORT=3300 HOST=localhost npx clawdbot-auth-ui
+用 npx 启动（未发布，直接本地运行）
+
+- 临时从当前目录安装并执行
+  - npx -p file:. clawdbot-auth-ui --port=3300 --host=localhost --base-path=/auth
+- 或先全局链接，再直接运行
+  - npm link
+  - clawdbot-auth-ui --port=3300
+
+### Configuration
+
+- The server port can be configured using the `PORT` environment variable. Default is `3200`.

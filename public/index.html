@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>Authorization</title>
+
+<link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+<div class="container panel">
+  <h1 id="title"></h1>
+  <p id="desc"></p>
+  <div class="field">
+    <label id="providerLabel" for="providerSelect" class="label">Provider</label>
+    <select id="providerSelect" class="select"></select>
+  </div>
+  <div id="methodSelectWrap" class="field" style="display:none">
+    <label id="methodLabel" for="methodSelect" class="label">Method</label>
+    <select id="methodSelect" class="select"></select>
+  </div>
+  <button id="startBtn" class="primary"></button>
+  <div class="status" id="status"></div>
+</div>
+
+<script src="app.js"></script>
+
+</body>
+</html>
