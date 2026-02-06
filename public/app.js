@@ -90,7 +90,7 @@ const lockPage = () => {
 
 const checkGateway = async () => {
   try {
-    const res = await fetch('http://localhost:18789', { method: 'GET' });
+    const res = await fetch(`${basePath}/providers`, { method: 'GET' });
     return res.ok;
   } catch {
     return false;
@@ -153,7 +153,7 @@ startBtn.onclick = async () => {
           ? texts[lang].serviceReady
           : texts[lang].serviceTimeout;
 
-        let target = `http://localhost:18789/`;
+        let target = `/`;
         if (gatewayToken) target += `?token=${encodeURIComponent(gatewayToken)}`;
         window.location.href = target;
       });
