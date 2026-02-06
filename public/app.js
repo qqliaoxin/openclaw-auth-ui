@@ -86,8 +86,6 @@ const basePath = pathName.endsWith('/') ? pathName.slice(0, -1) : pathName;
 const lockPage = () => {
   document.body.classList.add('locked');
   startBtn.disabled = true;
-  const authLink = document.getElementById('authLink');
-  if (authLink) authLink.style.display = 'none';
 };
 
 const checkGateway = async () => {
@@ -131,9 +129,15 @@ startBtn.onclick = async () => {
     const j = await res.json();
 
     if (j.url && !document.getElementById('authLink')) {
-      // 自动打开授权页面，不再显示“打开授权页面”文案或链接
       window.open(j.url, '_blank');
       statusEl.textContent = texts[lang].urlGenerated;
+      const a = document.createElement('a');
+      a.id = 'authLink';
+      a.href = j.url;
+      a.target = '_blank';
+      a.rel = 'noopener';
+      a.textContent = lang === 'zh' ? '打开授权页面' : 'Open authorization page';
+      document.querySelector('.container').appendChild(a);
     }
 
     // 已去除 Request id 相关逻辑
@@ -149,7 +153,7 @@ startBtn.onclick = async () => {
           ? texts[lang].serviceReady
           : texts[lang].serviceTimeout;
 
-        let target = `${basePath}/`;
+        let target = `http://localhost:18789/`;
         if (gatewayToken) target += `?token=${encodeURIComponent(gatewayToken)}`;
         window.location.href = target;
       });
