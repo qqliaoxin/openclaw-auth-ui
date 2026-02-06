@@ -74,9 +74,11 @@ The Auth UI is a simple web application that allows users to authenticate themse
 4. 部署运行：
     ```bash
     ### in the repo
+    rm -rf dist
+    rm openclaw-auth-ui-0.1.0.tgz
     pnpm install
     pnpm build
-    pnpm pack  # produces openclaw-auth-ui-0.1.0.tgz
+    pnpm pack
     ### on the Linux host
     pnpm remove -g openclaw-auth-ui
     pnpm add -g /root/openclaw-auth-ui-0.1.0.tgz

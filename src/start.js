@@ -97,7 +97,7 @@ export async function startAuthUi(options = {}) {
     const args = resolveAuthCommand(provider, method, setDefault)
 
     authPty = pty.spawn(
-      '/home/linuxbrew/.linuxbrew/bin/openclaw',
+      'openclaw',
       args,
       { name: 'xterm-color', cols: 80, rows: 30, cwd: '/root', env: process.env }
     )
