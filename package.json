@@ -10,7 +10,7 @@
         "prepare": "node scripts/build.js"
     },
     "bin": {
-        "clawdbot-auth-ui": "bin/cli.js"
+        "openclaw-auth-ui": "bin/cli.js"
     },
     "files": [
         "dist",

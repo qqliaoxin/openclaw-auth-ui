@@ -71,6 +71,17 @@ The Auth UI is a simple web application that allows users to authenticate themse
     ```bash
     npx -p file:/path/openclaw-auth-uiopenclaw-auth-ui-0.1.0.tgz openclaw-auth-ui --port=3300
     ```
+4. 部署运行：
+    ```bash
+    ### in the repo
+    pnpm install
+    pnpm build
+    pnpm pack  # produces openclaw-auth-ui-0.1.0.tgz
+    ### on the Linux host
+    pnpm remove -g openclaw-auth-ui
+    pnpm add -g /root/openclaw-auth-ui-0.1.0.tgz
+    openclaw-auth-ui --port=3300 --host=localhost --base-path=/auth
+    ```
 - 更新版本号并构建
   - pnpm build
 - 本地打包产物（生成 .tgz）
@@ -95,3 +106,4 @@ The Auth UI is a simple web application that allows users to authenticate themse
 ### Configuration
 
 - The server port can be configured using the `PORT` environment variable. Default is `3200`.
+

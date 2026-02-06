@@ -151,7 +151,7 @@ export async function startAuthUi(options = {}) {
 
   return new Promise((resolve) => {
     const server = app.listen(port, host, () => {
-      process.stdout.write(`🚀 clawdbot-auth-ui listening on http://${host}:${port}\n`)
+      process.stdout.write(`🚀 openclaw-auth-ui listening on http://${host}:${port}\n`)
       resolve({ app, server })
     })
   })
