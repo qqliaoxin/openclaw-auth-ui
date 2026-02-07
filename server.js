@@ -156,6 +156,16 @@ async function waitForPort(host, port, timeout = 10000) {
   });
 }
 
+function quickCheckPort(host, port) {
+  return new Promise((resolve) => {
+    const req = http.request({ host, port, timeout: 500, path: "/" }, (_res) => {
+      resolve(true);
+    });
+    req.on("error", () => resolve(false));
+    req.end();
+  });
+}
+
 app.use(express.json());
 const staticRoot = fs.existsSync(path.join(__dirname, "dist"))
   ? path.join(__dirname, "dist")
@@ -429,6 +439,11 @@ app.get(`${BASE_PATH}/providers`, (req, res) => {
       ],
     },
   });
+});
+
+app.get(`${BASE_PATH}/gateway/status`, async (req, res) => {
+  const ready = await quickCheckPort("127.0.0.1", 18789);
+  res.json({ ready });
 });
 
 app.listen(PORT, HOST, () => {

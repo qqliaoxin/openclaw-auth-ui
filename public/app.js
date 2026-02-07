@@ -378,8 +378,9 @@ let openedAuthorizeUrl = null;
 
 const checkGateway = async () => {
   try {
-    const res = await fetch(`${basePath}/providers`, { method: "GET" });
-    return res.ok;
+    const res = await fetch(`${basePath}/gateway/status`, { method: "GET" });
+    const j = await res.json();
+    return Boolean(j && j.ready);
   } catch {
     return false;
   }
