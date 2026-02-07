@@ -69,7 +69,7 @@ pnpm pack
 
 ```bash
 # 安装压缩包
-npm i ./openclaw-auth-ui-0.2.0.tgz
+npm i ./openclaw-auth-ui-0.1.0.tgz
 
 # 运行
 npx openclaw-auth-ui --port=3300
@@ -97,7 +97,7 @@ pnpm approve-builds -g
 # 3. 安装 Auth UI
 pnpm remove -g openclaw-auth-ui
 export GIT_SSH_COMMAND="ssh -o StrictHostKeyChecking=no"
-pnpm add -g /root/openclaw-auth-ui-0.2.0.tgz --force
+pnpm add -g /root/openclaw-auth-ui-0.1.0.tgz --force
 
 # 4. 启动服务
 openclaw-auth-ui --port=3300 --host=localhost --base-path=/auth

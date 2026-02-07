@@ -9,12 +9,24 @@
 
 <body>
 <div class="container panel">
+  <div class="header">
+    <h1 id="title"></h1>
+    <p></p>
+    <div class="brand-title">OpenClaw Auth UI</div>
+    <div class="toolbar">
+      <button id="homeBtn" class="ghost"></button>
+      <button id="filesBtn" class="ghost"></button>
+      <button id="terminalBtn" class="ghost"></button>
+      <div class="restart">
+        <select id="restartSelect" class="select"></select>
+      </div>
+    </div>
+  </div>
   <div class="tabs">
     <button class="tab active" data-tab="oauth">OAuth</button>
     <button class="tab" data-tab="apiKey">API Key</button>
     <button class="tab" data-tab="apps">Apps</button>
   </div>
-  <h1 id="title"></h1>
   <p id="desc"></p>
   <div id="oauthSection" class="section active">
     <div class="field">
