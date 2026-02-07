@@ -370,6 +370,8 @@ const lockPage = () => {
   startBtn.disabled = true;
 };
 
+let openedAuthorizeUrl = null;
+
 const checkGateway = async () => {
   try {
     const res = await fetch(`${basePath}/providers`, { method: "GET" });
@@ -398,6 +400,7 @@ const waitForGateway = (timeout = 15000, interval = 200) => {
 startBtn.addEventListener("click", async () => {
   startBtn.disabled = true;
   statusEl.textContent = texts[lang].waitingOAuth;
+  openedAuthorizeUrl = null;
 
   const payload = {
     provider: providerSelect.value || "qwen-portal",
@@ -415,7 +418,8 @@ startBtn.addEventListener("click", async () => {
     const res = await fetch(`${basePath}/url`);
     const j = await res.json();
 
-    if (j.url && !document.getElementById("authLink")) {
+    if (j.url && openedAuthorizeUrl !== j.url) {
+      openedAuthorizeUrl = j.url;
       window.open(j.url, "_blank");
       statusEl.textContent = texts[lang].urlGenerated;
     }
