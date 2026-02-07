@@ -1,111 +1,128 @@
-## Auth UI
+# OpenClaw Auth UI
 
-The Auth UI is a simple web application that allows users to authenticate themselves using a username and password.
+A lightweight web interface for OAuth-based model authentication, supporting multiple providers including Qwen, OpenAI, MiniMax, and Google.
 
-### Prerequisites
+## Features
 
-- Node.js
-- pnpm
+- **Multi-Provider OAuth**: Qwen Portal, OpenAI Codex, MiniMax, Google Antigravity, Google Gemini CLI
+- **Auto-Open Authorization**: Automatically opens the provider's authorization page in a new tab
+- **Clickable Authorization Link**: Manual fallback link displayed in the UI
+- **Token Redirection**: Seamlessly passes the authorization token to the OpenClaw Gateway root path
+- **Dark-Themed UI**: Modern, responsive interface with gradient accents
+- **Internationalization**: Auto-detects browser language (Chinese/English)
 
-### Installation
+## Prerequisites
 
-1. Clone the repository:
+- Node.js 18+ (24.x recommended)
+- pnpm (preferred) or npm
 
-    ```bash
-    git clone https://github.com/openclaw/openclaw-auth-ui.git
-    ```
+## Quick Start
 
-2. Navigate to the project directory:
+### 1. Clone & Install
 
-    ```bash
-    cd openclaw-auth-ui
-    ```
+```bash
+git clone https://github.com/openclaw/openclaw-auth-ui.git
+cd openclaw-auth-ui
+pnpm install
+```
 
-3. Install dependencies:
+### 2. Build
 
-    ```bash
-    pnpm install
-    ```
+```bash
+pnpm build
+```
 
-### Usage
+### 3. Run
 
-1. Build the application:
+```bash
+# Option A: Production build
+HOST=localhost PORT=3300 BASE_PATH=/auth pnpm start:dist
 
-    ```bash
-    pnpm build
-    ```
+# Option B: Development
+pnpm start
 
-2. Start the server:
+# Option C: CLI
+node bin/cli.js --port=3300 --host=localhost --base-path=/auth
+```
 
-    ```bash
-    pnpm build
-    HOST=localhost PORT=3300 BASE_PATH=/auth pnpm start:dist
-    ```
+### 4. Access
 
-3. Open your web browser and navigate to `http://localhost:3200` to access the Auth UI.
+Open your browser to:
 
-4. Alternatively, you can run the Auth UI using the CLI:
+```
+http://localhost:3300/auth/
+```
 
-    ```bash
-    node bin/cli.js --port=3300 --host=localhost --base-path=/auth
-    ```
-### Pack & Local npx
+Select a provider, click **Start Authorization**, complete the OAuth flow, and you'll be redirected to the OpenClaw Gateway with your token.
 
-1. 生成构建与 tgz：
+## Packaging & Local Deployment
 
-    ```bash
-    rm -rf dist
-    pnpm build
-    npm pack
-    ```
+### Create Package
 
-2. 本地安装再运行：
+```bash
+rm -rf dist openclaw-auth-ui-*.tgz
+pnpm build
+pnpm pack
+```
 
-    ```bash
-    npm i ./openclaw-auth-ui-0.1.0.tgz
-    npx openclaw-auth-ui --port=3300
-    ```
+### Install & Run Locally
 
-3. 直接用 npx 从 tgz 运行：
+```bash
+# Install tarball
+npm i ./openclaw-auth-ui-0.1.0.tgz
 
-    ```bash
-    npx -p file:/path/openclaw-auth-uiopenclaw-auth-ui-0.1.0.tgz openclaw-auth-ui --port=3300
-    ```
-4. 部署运行：
-    ```bash
-    ### in the repo
-    rm -rf dist
-    rm openclaw-auth-ui-0.1.0.tgz
-    pnpm install
-    pnpm build
-    pnpm pack
-    ### on the Linux host
-    pnpm remove -g openclaw-auth-ui
-    pnpm add -g /root/openclaw-auth-ui-0.1.0.tgz
-    openclaw-auth-ui --port=3300 --host=localhost --base-path=/auth
-    ```
-- 更新版本号并构建
-  - pnpm build
-- 本地打包产物（生成 .tgz）
-  - npm pack
-- 发布到 npm（需设置 npm 登录）
-  - npm publish
-用 npx 启动（已发布到 npm 后）
+# Run
+npx openclaw-auth-ui --port=3300
+```
 
-- 默认端口 3000
-  - npx openclaw-auth-auth-ui
-- 指定端口（两种方式）
-  - npx openclaw-auth-auth-ui --port=3300
-  - PORT=3300 HOST=localhost npx openclaw-auth-auth-ui
-用 npx 启动（未发布，直接本地运行）
+### One-Shot npx
 
-- 临时从当前目录安装并执行
-  - npx -p file:. openclaw-auth-auth-ui --port=3300 --host=localhost --base-path=/auth
-- 或先全局链接，再直接运行
-  - npm link
-  - openclaw-auth-auth-ui --port=3300
+```bash
+npx -p file:$(pwd) openclaw-auth-ui --port=3300 --host=localhost --base-path=/auth
+```
 
-### Configuration
+## Linux Deployment Example
 
-- The server port can be configured using the `PORT` environment variable. Default is `3200`.
+```bash
+# 1. Install Node.js 24.x (via brew)
+brew install node@24
+brew unlink node
+brew link --overwrite --force node@24
 
+# 2. System dependencies
+apt update
+apt install -y build-essential python3 make g++
+pnpm approve-builds -g
+
+# 3. Install Auth UI
+pnpm remove -g openclaw-auth-ui
+export GIT_SSH_COMMAND="ssh -o StrictHostKeyChecking=no"
+pnpm add -g /root/openclaw-auth-ui-0.1.0.tgz --force
+
+# 4. Start service
+openclaw-auth-ui --port=3300 --host=localhost --base-path=/auth
+
+# 5. Authorize devices (optional)
+openclaw devices list
+openclaw devices approve <device-id>
+```
+
+## Configuration
+
+| Variable     | Default     | Description                    |
+|--------------|-------------|--------------------------------|
+| `PORT`       | `3000`      | Server port                    |
+| `HOST`       | `localhost` | Server host                    |
+| `BASE_PATH`  | `/auth`     | Base path for static assets    |
+
+## Development
+
+```bash
+pnpm install
+pnpm start          # dev server
+pnpm build          # production build
+```
+
+## License
+
+MIT
