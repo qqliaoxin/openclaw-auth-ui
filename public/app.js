@@ -47,6 +47,7 @@ const homeBtn = document.getElementById("homeBtn");
 const filesBtn = document.getElementById("filesBtn");
 const terminalBtn = document.getElementById("terminalBtn");
 const restartSelect = document.getElementById("restartSelect");
+const restartBtn = document.getElementById("restartBtn");
 
 const userLang = navigator.language || navigator.userLanguage;
 const isChinese = userLang.startsWith("zh");
@@ -80,6 +81,7 @@ const texts = {
     homeBtn: "打开 OpenClaw 首页",
     filesBtn: "文件管理",
     terminalBtn: "终端",
+    restartBtn: "重启服务",
     restartLabel: "重启方式",
     restartShell: "Shell 重启",
     restartGateway: "Gateway 重启",
@@ -126,6 +128,7 @@ const texts = {
     homeBtn: "Open OpenClaw Home",
     filesBtn: "Files",
     terminalBtn: "Terminal",
+    restartBtn: "Restart Service",
     restartLabel: "Restart",
     restartShell: "Shell restart",
     restartGateway: "Gateway restart",
@@ -168,6 +171,7 @@ whatsappNote.textContent = texts[lang].whatsappNote;
 homeBtn.textContent = texts[lang].homeBtn;
 filesBtn.textContent = texts[lang].filesBtn;
 terminalBtn.textContent = texts[lang].terminalBtn;
+restartBtn.textContent = texts[lang].restartBtn;
 tabs[0].textContent = texts[lang].tabOauth;
 tabs[1].textContent = texts[lang].tabApiKey;
 tabs[2].textContent = texts[lang].tabApps;
@@ -457,6 +461,21 @@ filesBtn.addEventListener("click", () => {
 });
 terminalBtn.addEventListener("click", () => {
   window.open("/terminal", "_blank");
+});
+restartBtn.addEventListener("click", async () => {
+  restartBtn.disabled = true;
+  const mode = restartSelect.value;
+  const res = await fetch(`${basePath}/restart/run`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ restartMode: mode }),
+  });
+  const json = await res.json();
+  if (json.error) {
+    restartBtn.disabled = false;
+    return;
+  }
+  restartBtn.disabled = false;
 });
 
 async function pollStatus(url, statusEl, doneText, buttonEl) {

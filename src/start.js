@@ -45,6 +45,7 @@ export async function startAuthUi(options = {}) {
   let currentRestartMode = "shell";
   let apiKeyTask = { running: false, finished: false, error: null, status: null };
   let appConfigTask = { running: false, finished: false, error: null, status: null };
+  let restartTask = { running: false, finished: false, error: null, status: null };
 
   const API_KEY_PROVIDERS = {
     openai: { envKey: "OPENAI_API_KEY" },
@@ -254,6 +255,26 @@ export async function startAuthUi(options = {}) {
     return true;
   }
 
+  function startRestartTask(task, restartMode) {
+    if (task.running) {
+      return false;
+    }
+    task.running = true;
+    task.finished = false;
+    task.error = null;
+    task.status = "restart";
+    (async () => {
+      const restartCode = await runRestart(restartMode);
+      if (restartCode !== 0) {
+        task.error = "restart";
+      }
+      task.running = false;
+      task.finished = true;
+      task.status = "done";
+    })();
+    return true;
+  }
+
   app.post(`${basePath}/run`, (req, res) => {
     if (authPty) {
       return res.json({ error: "auth already running" });
@@ -359,6 +380,19 @@ export async function startAuthUi(options = {}) {
 
   app.get(`${basePath}/app-config/status`, (req, res) => {
     res.json(appConfigTask);
+  });
+
+  app.post(`${basePath}/restart/run`, (req, res) => {
+    if (restartTask.running) {
+      return res.json({ error: "task already running" });
+    }
+    const restartMode = resolveRestartMode(req.body?.restartMode);
+    startRestartTask(restartTask, restartMode);
+    res.json({ ok: true });
+  });
+
+  app.get(`${basePath}/restart/status`, (req, res) => {
+    res.json(restartTask);
   });
 
   app.get(`${basePath}/providers`, (req, res) => {

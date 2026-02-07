@@ -32,6 +32,7 @@ let currentProvider = null;
 let currentRestartMode = "shell";
 let apiKeyTask = { running: false, finished: false, error: null, status: null };
 let appConfigTask = { running: false, finished: false, error: null, status: null };
+let restartTask = { running: false, finished: false, error: null, status: null };
 
 const API_KEY_PROVIDERS = {
   openai: { envKey: "OPENAI_API_KEY" },
@@ -262,6 +263,26 @@ function startTask(task, commands, restartMode) {
   return true;
 }
 
+function startRestartTask(task, restartMode) {
+  if (task.running) {
+    return false;
+  }
+  task.running = true;
+  task.finished = false;
+  task.error = null;
+  task.status = "restart";
+  (async () => {
+    const restartCode = await runRestart(restartMode);
+    if (restartCode !== 0) {
+      task.error = "restart";
+    }
+    task.running = false;
+    task.finished = true;
+    task.status = "done";
+  })();
+  return true;
+}
+
 // 启动 OAuth PTY
 app.post(`${BASE_PATH}/run`, (req, res) => {
   if (authPty) {
@@ -375,6 +396,19 @@ app.post(`${BASE_PATH}/app-config/run`, (req, res) => {
 
 app.get(`${BASE_PATH}/app-config/status`, (req, res) => {
   res.json(appConfigTask);
+});
+
+app.post(`${BASE_PATH}/restart/run`, (req, res) => {
+  if (restartTask.running) {
+    return res.json({ error: "task already running" });
+  }
+  const restartMode = resolveRestartMode(req.body?.restartMode);
+  startRestartTask(restartTask, restartMode);
+  res.json({ ok: true });
+});
+
+app.get(`${BASE_PATH}/restart/status`, (req, res) => {
+  res.json(restartTask);
 });
 
 // 提供商列表（用于前端下拉）
