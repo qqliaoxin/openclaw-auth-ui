@@ -39,7 +39,7 @@ The Auth UI is a simple web application that allows users to authenticate themse
 
     ```bash
     pnpm build
-    HOST=localhost PORT=3213 BASE_PATH=/auth pnpm start:dist
+    HOST=localhost PORT=3300 BASE_PATH=/auth pnpm start:dist
     ```
 
 3. Open your web browser and navigate to `http://localhost:3200` to access the Auth UI.

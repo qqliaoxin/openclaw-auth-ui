@@ -158,10 +158,10 @@ app.get(`${BASE_PATH}/providers`, (req, res) => {
   res.json({
     providers: [
       { id: 'qwen-portal', name: 'Qwen (Portal OAuth)' },
-      { id: 'openai-codex', name: 'OpenAI Codex OAuth' },
-      { id: 'minimax-portal', name: 'MiniMax OAuth' },
-      { id: 'google-antigravity', name: 'Google Antigravity OAuth' },
-      { id: 'google-gemini-cli', name: 'Google Gemini CLI OAuth' },
+      // { id: 'openai-codex', name: 'OpenAI Codex OAuth' },
+      // { id: 'minimax-portal', name: 'MiniMax OAuth' },
+      // { id: 'google-antigravity', name: 'Google Antigravity OAuth' },
+      // { id: 'google-gemini-cli', name: 'Google Gemini CLI OAuth' },
     ],
     methods: {
       // 仅 MiniMax 暴露区域选择

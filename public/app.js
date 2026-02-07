@@ -13,7 +13,7 @@ const isChinese = userLang.startsWith('zh');
 
 const texts = {
   zh: {
-    title: '模型授权中心',
+    title: 'OpenClaw 模型授权中心',
     desc: '选择提供商后点击下方按钮生成授权链接。完成授权后将自动启动服务并跳转。',
     startBtn: '开始授权',
     waiting: '准备中…',
@@ -24,7 +24,7 @@ const texts = {
     serviceTimeout: '⚠️ 服务启动超时，仍继续跳转…'
   },
   en: {
-    title: 'Authorization Center',
+    title: 'OpenClaw Authorization Center',
     desc: 'Choose a provider, then click the button to generate the authorization link. The service will start and redirect automatically after authorization.',
     startBtn: 'Start authorization',
     waiting: 'Preparing…',
