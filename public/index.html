@@ -9,18 +9,88 @@
 
 <body>
 <div class="container panel">
+  <div class="tabs">
+    <button class="tab active" data-tab="oauth">OAuth</button>
+    <button class="tab" data-tab="apiKey">API Key</button>
+    <button class="tab" data-tab="apps">Apps</button>
+  </div>
   <h1 id="title"></h1>
   <p id="desc"></p>
-  <div class="field">
-    <label id="providerLabel" for="providerSelect" class="label">Provider</label>
-    <select id="providerSelect" class="select"></select>
+  <div id="oauthSection" class="section active">
+    <div class="field">
+      <label id="providerLabel" for="providerSelect" class="label">Provider</label>
+      <select id="providerSelect" class="select"></select>
+    </div>
+    <div id="methodSelectWrap" class="field" style="display:none">
+      <label id="methodLabel" for="methodSelect" class="label">Method</label>
+      <select id="methodSelect" class="select"></select>
+    </div>
+    <button id="startBtn" class="primary"></button>
+    <div class="status" id="status"></div>
   </div>
-  <div id="methodSelectWrap" class="field" style="display:none">
-    <label id="methodLabel" for="methodSelect" class="label">Method</label>
-    <select id="methodSelect" class="select"></select>
+  <div id="apiKeySection" class="section">
+    <div class="field">
+      <label id="apiProviderLabel" for="apiProviderSelect" class="label">Provider</label>
+      <select id="apiProviderSelect" class="select"></select>
+    </div>
+    <div class="field">
+      <label id="apiModelLabel" for="apiModelSelect" class="label">Model</label>
+      <select id="apiModelSelect" class="select"></select>
+      <input id="apiModelInput" class="input" type="text" placeholder="provider/model" style="display:none">
+    </div>
+    <div class="field">
+      <label id="apiKeyLabel" for="apiKeyInput" class="label">API Key</label>
+      <input id="apiKeyInput" class="input" type="password" placeholder="sk-..." autocomplete="off">
+    </div>
+    <button id="apiKeyBtn" class="primary"></button>
+    <div class="status" id="apiKeyStatus"></div>
   </div>
-  <button id="startBtn" class="primary"></button>
-  <div class="status" id="status"></div>
+  <div id="appsSection" class="section">
+    <div class="field">
+      <label id="appLabel" for="appSelect" class="label">App</label>
+      <select id="appSelect" class="select"></select>
+    </div>
+    <div id="feishuFields" class="field-group">
+      <div class="field">
+        <label id="feishuAppIdLabel" for="feishuAppId" class="label">App ID</label>
+        <input id="feishuAppId" class="input" type="text" placeholder="cli_xx">
+      </div>
+      <div class="field">
+        <label id="feishuAppSecretLabel" for="feishuAppSecret" class="label">App Secret</label>
+        <input id="feishuAppSecret" class="input" type="password" placeholder="xxxx" autocomplete="off">
+      </div>
+    </div>
+    <div id="telegramFields" class="field-group" style="display:none">
+      <div class="field">
+        <label id="telegramTokenLabel" for="telegramToken" class="label">Bot Token</label>
+        <input id="telegramToken" class="input" type="password" placeholder="123456:abc" autocomplete="off">
+      </div>
+    </div>
+    <div id="discordFields" class="field-group" style="display:none">
+      <div class="field">
+        <label id="discordTokenLabel" for="discordToken" class="label">Bot Token</label>
+        <input id="discordToken" class="input" type="password" placeholder="xxxxx" autocomplete="off">
+      </div>
+    </div>
+    <div id="slackFields" class="field-group" style="display:none">
+      <div class="field">
+        <label id="slackAppTokenLabel" for="slackAppToken" class="label">App Token</label>
+        <input id="slackAppToken" class="input" type="password" placeholder="xapp-..." autocomplete="off">
+      </div>
+      <div class="field">
+        <label id="slackBotTokenLabel" for="slackBotToken" class="label">Bot Token</label>
+        <input id="slackBotToken" class="input" type="password" placeholder="xoxb-..." autocomplete="off">
+      </div>
+    </div>
+    <div id="whatsappFields" class="field-group" style="display:none">
+      <div class="field">
+        <label id="whatsappHint" class="label">QR Login</label>
+        <div id="whatsappNote" class="hint">扫码登录将在终端显示二维码</div>
+      </div>
+    </div>
+    <button id="appBtn" class="primary"></button>
+    <div class="status" id="appStatus"></div>
+  </div>
 </div>
 
 <script src="app.js"></script>

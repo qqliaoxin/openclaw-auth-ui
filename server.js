@@ -26,6 +26,58 @@ let authPty = null;
 let lastAuthorizeUrl = null;
 let oauthFinished = false;
 let currentProvider = null;
+let apiKeyTask = { running: false, finished: false, error: null, status: null };
+let appConfigTask = { running: false, finished: false, error: null, status: null };
+
+const API_KEY_PROVIDERS = {
+  openai: { envKey: 'OPENAI_API_KEY' },
+  anthropic: { envKey: 'ANTHROPIC_API_KEY' },
+  openrouter: { envKey: 'OPENROUTER_API_KEY' },
+  google: { envKey: 'GEMINI_API_KEY' },
+  zai: { envKey: 'ZAI_API_KEY' },
+  minimax: { envKey: 'MINIMAX_API_KEY' },
+};
+
+const APP_CONFIGS = {
+  feishu: {
+    commands: ({ appIdValue, appSecret }) => [
+      { label: 'install feishu', command: 'openclaw', args: ['plugins', 'install', '@m1heng-clawd/feishu'] },
+      { label: 'set feishu appId', command: 'openclaw', args: ['config', 'set', 'channels.feishu.appId', appIdValue] },
+      { label: 'set feishu appSecret', command: 'openclaw', args: ['config', 'set', 'channels.feishu.appSecret', appSecret] },
+      { label: 'enable feishu', command: 'openclaw', args: ['config', 'set', 'channels.feishu.enabled', 'true'] },
+    ],
+    required: ['appIdValue', 'appSecret'],
+  },
+  telegram: {
+    commands: ({ botToken }) => [
+      { label: 'set telegram token', command: 'openclaw', args: ['config', 'set', 'channels.telegram.botToken', botToken] },
+      { label: 'enable telegram', command: 'openclaw', args: ['config', 'set', 'channels.telegram.enabled', 'true'] },
+    ],
+    required: ['botToken'],
+  },
+  discord: {
+    commands: ({ botToken }) => [
+      { label: 'set discord token', command: 'openclaw', args: ['config', 'set', 'channels.discord.token', botToken] },
+      { label: 'enable discord', command: 'openclaw', args: ['config', 'set', 'channels.discord.enabled', 'true'] },
+    ],
+    required: ['botToken'],
+  },
+  slack: {
+    commands: ({ appToken, botToken }) => [
+      { label: 'set slack appToken', command: 'openclaw', args: ['config', 'set', 'channels.slack.appToken', appToken] },
+      { label: 'set slack botToken', command: 'openclaw', args: ['config', 'set', 'channels.slack.botToken', botToken] },
+      { label: 'enable slack', command: 'openclaw', args: ['config', 'set', 'channels.slack.enabled', 'true'] },
+    ],
+    required: ['appToken', 'botToken'],
+  },
+  whatsapp: {
+    commands: () => [
+      { label: 'enable whatsapp', command: 'openclaw', args: ['config', 'set', 'channels.whatsapp.enabled', 'true'] },
+      { label: 'login whatsapp', command: 'openclaw', args: ['channels', 'login', '--channel', 'whatsapp'] },
+    ],
+    required: [],
+  },
+};
 
 // 等待指定端口就绪
 async function waitForPort(host, port, timeout = 10000) {
@@ -93,6 +145,51 @@ function pickAuthorizeUrl(text) {
   return qwen ? qwen[0] : null;
 }
 
+function runPtyCommand(command, args) {
+  return new Promise((resolve) => {
+    const proc = pty.spawn(command, args, {
+      name: 'xterm-color',
+      cols: 80,
+      rows: 30,
+      cwd: '/root',
+      env: process.env
+    });
+    proc.onData((data) => {
+      process.stdout.write(data.toString());
+    });
+    proc.onExit(({ exitCode }) => resolve(exitCode));
+  });
+}
+
+function startTask(task, commands) {
+  if (task.running) return false;
+  task.running = true;
+  task.finished = false;
+  task.error = null;
+  task.status = null;
+  (async () => {
+    for (const step of commands) {
+      task.status = step.label;
+      const code = await runPtyCommand(step.command, step.args);
+      if (code !== 0) {
+        task.error = step.label;
+        task.running = false;
+        task.finished = true;
+        return;
+      }
+    }
+    task.status = 'restart';
+    const restartCode = await runPtyCommand('/start.sh', ['restart']);
+    if (restartCode !== 0) {
+      task.error = 'restart';
+    }
+    task.running = false;
+    task.finished = true;
+    task.status = 'done';
+  })();
+  return true;
+}
+
 // 启动 OAuth PTY
 app.post(`${BASE_PATH}/run`, (req, res) => {
   if (authPty) return res.json({ error: 'auth already running' });
@@ -153,15 +250,52 @@ app.get(`${BASE_PATH}/url`, (req, res) => {
   res.json({ url: lastAuthorizeUrl, finished: oauthFinished });
 });
 
+app.post(`${BASE_PATH}/api-key/run`, (req, res) => {
+  if (apiKeyTask.running || appConfigTask.running) return res.json({ error: 'task already running' });
+  const provider = String(req.body?.provider || '');
+  const model = String(req.body?.model || '').trim();
+  const apiKey = String(req.body?.apiKey || '').trim();
+  const providerConfig = API_KEY_PROVIDERS[provider];
+  if (!providerConfig || !model || !apiKey) return res.json({ error: 'invalid request' });
+  const commands = [
+    { label: 'set api key', command: 'openclaw', args: ['config', 'set', `env.${providerConfig.envKey}`, apiKey] },
+    { label: 'set model', command: 'openclaw', args: ['models', 'set', model] },
+  ];
+  startTask(apiKeyTask, commands);
+  res.json({ ok: true });
+});
+
+app.get(`${BASE_PATH}/api-key/status`, (req, res) => {
+  res.json(apiKeyTask);
+});
+
+app.post(`${BASE_PATH}/app-config/run`, (req, res) => {
+  if (apiKeyTask.running || appConfigTask.running) return res.json({ error: 'task already running' });
+  const appId = String(req.body?.appId || '');
+  const config = APP_CONFIGS[appId];
+  if (!config) return res.json({ error: 'invalid app' });
+  const payload = { ...req.body };
+  for (const field of config.required) {
+    if (!payload[field]) return res.json({ error: 'missing fields' });
+  }
+  const commands = config.commands(payload);
+  startTask(appConfigTask, commands);
+  res.json({ ok: true });
+});
+
+app.get(`${BASE_PATH}/app-config/status`, (req, res) => {
+  res.json(appConfigTask);
+});
+
 // 提供商列表（用于前端下拉）
 app.get(`${BASE_PATH}/providers`, (req, res) => {
   res.json({
     providers: [
       { id: 'qwen-portal', name: 'Qwen (Portal OAuth)' },
-      // { id: 'openai-codex', name: 'OpenAI Codex OAuth' },
-      // { id: 'minimax-portal', name: 'MiniMax OAuth' },
-      // { id: 'google-antigravity', name: 'Google Antigravity OAuth' },
-      // { id: 'google-gemini-cli', name: 'Google Gemini CLI OAuth' },
+      { id: 'openai-codex', name: 'OpenAI Codex OAuth' },
+      { id: 'minimax-portal', name: 'MiniMax OAuth' },
+      { id: 'google-antigravity', name: 'Google Antigravity OAuth' },
+      { id: 'google-gemini-cli', name: 'Google Gemini CLI OAuth' },
     ],
     methods: {
       // 仅 MiniMax 暴露区域选择
